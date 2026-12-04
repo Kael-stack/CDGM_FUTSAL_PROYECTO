@@ -1,0 +1,264 @@
+/* =========================================================
+   CDGM Futsal - Modo Claro / Modo Oscuro
+   El modo oscuro es el diseño original de cada página.
+   Este archivo define el botón y las sobrescrituras del
+   modo claro (html[data-theme="light"]).
+   ========================================================= */
+
+/* ---------- Botón de cambio de tema ---------- */
+.theme-toggle{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 16px;border-radius:999px;cursor:pointer;
+  font:600 13px/1 Arial,sans-serif;white-space:nowrap;
+  background:rgba(13,21,37,.85);color:#fff;
+  border:1px solid #1e3a6e;
+  box-shadow:0 4px 18px rgba(0,0,0,.35);
+  transition:background .2s,color .2s,border-color .2s,transform .15s;
+}
+.theme-toggle:hover{border-color:#2979FF;transform:translateY(-1px);}
+.theme-toggle:focus-visible{outline:2px solid #2979FF;outline-offset:2px;}
+.theme-toggle-icon{font-size:14px;line-height:1;}
+.theme-toggle--floating{position:fixed;top:18px;right:18px;z-index:3000;}
+.theme-toggle--inline{height:36px;padding:0 14px;box-shadow:none;}
+
+html[data-theme="light"] .theme-toggle{
+  background:#1e4fa3;color:#fff;border-color:#1e4fa3;
+  box-shadow:0 4px 16px rgba(30,79,163,.3);
+}
+html[data-theme="light"] .theme-toggle:hover{background:#2979FF;border-color:#2979FF;}
+html[data-theme="light"] .theme-toggle--inline{box-shadow:none;}
+
+@media (max-width:600px){
+  .theme-toggle-text{display:none;}
+  .theme-toggle{padding:8px 11px;}
+  .theme-toggle--inline{padding:0 10px;}
+}
+
+/* Transición suave al cambiar */
+html.theme-ready body,html.theme-ready .sidebar,html.theme-ready .topbar,html.theme-ready .card{
+  transition:background-color .25s,color .25s,border-color .25s;
+}
+
+/* =========================================================
+   MODO CLARO - Variables
+   ========================================================= */
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#eef3fb;
+  --sb:#ffffff;
+  --border:#d3deef;
+  --text:#10203f;
+  --muted:#5b6b88;
+  --accent:#2979FF;
+  --green:#00a046;
+  --red:#e53935;
+  --yellow:#b07d00;
+  --orange:#e65c00;
+  --purple:#9c27b0;
+}
+html[data-theme="dark"]{color-scheme:dark;}
+
+/* ---------- Fondo general ---------- */
+html[data-theme="light"] body{
+  background:#eef3fb;
+  background-image:radial-gradient(ellipse at 50% 0%,rgba(41,121,255,.10),transparent 65%);
+  background-attachment:fixed;
+  color:var(--text);
+}
+html[data-theme="light"] .fondo-svg{opacity:.55;}
+
+/* ---------- Superficies (tarjetas, sidebar, topbar...) ---------- */
+html[data-theme="light"] .sidebar,
+html[data-theme="light"] .topbar{
+  background:rgba(255,255,255,.96);
+  box-shadow:0 1px 12px rgba(16,32,63,.06);
+}
+html[data-theme="light"] .card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .acceso-card,
+html[data-theme="light"] .resumen-card,
+html[data-theme="light"] .cancha-card,
+html[data-theme="light"] .export-card,
+html[data-theme="light"] .search-box,
+html[data-theme="light"] .filter-select,
+html[data-theme="light"] .modal,
+html[data-theme="light"] .toast,
+html[data-theme="light"] .chart-empty-message{
+  background:#ffffff;
+  box-shadow:0 4px 18px rgba(16,32,63,.06);
+}
+html[data-theme="light"] .acceso-card:hover{background:#f2f7ff;}
+
+/* Tarjetas de gráficas con efecto neón -> versión clara */
+html[data-theme="light"] .dashboard-chart,
+html[data-theme="light"] .report-chart-card,
+html[data-theme="light"] .goals-charts-grid .chart-card,
+html[data-theme="light"] .compact-chart-card{
+  background-color:#ffffff;
+  background-image:radial-gradient(ellipse at 50% 0%,rgba(41,121,255,.07),transparent 68%);
+  border-color:#d3deef;
+  box-shadow:0 4px 18px rgba(16,32,63,.07);
+}
+html[data-theme="light"] .dashboard-chart .card-head,
+html[data-theme="light"] .report-chart-card .card-head,
+html[data-theme="light"] .goals-charts-grid .chart-card .card-head,
+html[data-theme="light"] .compact-chart-card .card-head{
+  background:linear-gradient(90deg,#eef4ff,#ffffff);
+  border-bottom-color:#d3deef;
+}
+html[data-theme="light"] .chart-track{background:#e6edf8;border-color:#c9d8f0;}
+html[data-theme="light"] .chart-fill{box-shadow:none;}
+
+/* ---------- Textos que eran blancos ---------- */
+html[data-theme="light"] .brand-name,
+html[data-theme="light"] .menu-item:hover,
+html[data-theme="light"] .topbar-title,
+html[data-theme="light"] .topbar-btn:hover,
+html[data-theme="light"] .page-header h2,
+html[data-theme="light"] .card-head h3,
+html[data-theme="light"] td,
+html[data-theme="light"] .chart-value,
+html[data-theme="light"] .tab:hover,
+html[data-theme="light"] .modal-head h2,
+html[data-theme="light"] .modal h2,
+html[data-theme="light"] .modal-close:hover,
+html[data-theme="light"] .notif-title,
+html[data-theme="light"] .cancha-card .name,
+html[data-theme="light"] .export-title,
+html[data-theme="light"] .section-title,
+html[data-theme="light"] .search-box,
+html[data-theme="light"] .form-input,
+html[data-theme="light"] .form-select,
+html[data-theme="light"] .form-textarea{
+  color:var(--text);
+}
+/* Estilos en línea con color blanco (sin fondo propio) */
+html[data-theme="light"] [style*="color:#fff"]:not([style*="background"]),
+html[data-theme="light"] [style*="color: #fff"]:not([style*="background"]){
+  color:var(--text)!important;
+}
+
+/* Placeholders y textos tenues */
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder,
+html[data-theme="light"] .search-box::placeholder,
+html[data-theme="light"] .form-input::placeholder{color:#9aa8c0;}
+html[data-theme="light"] .form-group small,
+html[data-theme="light"] .notif-time{color:#8a98b3;}
+
+/* ---------- Topbar / menú ---------- */
+html[data-theme="light"] .topbar-btn{background:#f2f6fc;}
+html[data-theme="light"] .topbar-btn:hover{background:#e6efff;}
+html[data-theme="light"] .menu-item:hover{background:rgba(41,121,255,.08);}
+
+/* ---------- Tablas ---------- */
+html[data-theme="light"] thead{background:#f3f7fd;}
+html[data-theme="light"] tr:hover td{background:#f5f9ff;}
+
+/* ---------- Formularios ---------- */
+html[data-theme="light"] .form-input,
+html[data-theme="light"] .form-select,
+html[data-theme="light"] .form-textarea{background:#f7f9fd;}
+html[data-theme="light"] .btn-cancel:hover{border-color:var(--text);color:var(--text);}
+html[data-theme="light"] .modal-overlay{background:rgba(16,32,63,.45);}
+html[data-theme="light"] .modal{box-shadow:0 20px 60px rgba(16,32,63,.25);}
+
+/* ---------- Badges y botones de acción ---------- */
+/* Verde */
+html[data-theme="light"] .badge-green,html[data-theme="light"] .b-encurso,html[data-theme="light"] .b-aprobada,
+html[data-theme="light"] .b-activo,html[data-theme="light"] .b-normal,html[data-theme="light"] .b-pagado,
+html[data-theme="light"] .b-insert,html[data-theme="light"] .btn-aprobar,html[data-theme="light"] .btn-confirmar{background:#e3f6ea;}
+/* Rojo */
+html[data-theme="light"] .badge-red,html[data-theme="light"] .b-inactivo,html[data-theme="light"] .b-delantero,
+html[data-theme="light"] .b-propio,html[data-theme="light"] .b-roja,html[data-theme="light"] .b-activa,
+html[data-theme="light"] .b-anulado,html[data-theme="light"] .b-delete,html[data-theme="light"] .b-cancelado,
+html[data-theme="light"] .b-rechazada,html[data-theme="light"] .btn-del{background:#fdeaea;}
+/* Amarillo */
+html[data-theme="light"] .b-lesionado,html[data-theme="light"] .b-catc,html[data-theme="light"] .b-medio,
+html[data-theme="light"] .b-cabeza,html[data-theme="light"] .b-amarilla,html[data-theme="light"] .b-pendiente,
+html[data-theme="light"] .b-suspendido,html[data-theme="light"] .b-mant,html[data-theme="light"] .b-loc,
+html[data-theme="light"] .b-inscripciones,html[data-theme="light"] .b-jugador{background:#fff5d6;}
+/* Azul */
+html[data-theme="light"] .b-cata,html[data-theme="light"] .b-portero,html[data-theme="light"] .b-programado,
+html[data-theme="light"] .b-penalti,html[data-theme="light"] .b-azul,html[data-theme="light"] .min-badge,
+html[data-theme="light"] .b-update,html[data-theme="light"] .score,html[data-theme="light"] .b-nac,
+html[data-theme="light"] .b-planificado,html[data-theme="light"] .b-admin,html[data-theme="light"] .b-organizador,
+html[data-theme="light"] .btn-edit{background:#e6efff;}
+/* Morado */
+html[data-theme="light"] .b-sancionado,html[data-theme="light"] .b-libre,html[data-theme="light"] .b-arbitro{background:#f6e6fa;}
+/* Verde menta */
+html[data-theme="light"] .b-catb,html[data-theme="light"] .b-defensa,html[data-theme="light"] .b-reg,
+html[data-theme="light"] .b-delegado{background:#e0f7ee;color:#00915c;border-color:#00b371;}
+/* Gris */
+html[data-theme="light"] .b-finalizado,html[data-theme="light"] .b-cumplida,html[data-theme="light"] .b-select{background:#eef1f6;}
+
+/* Hover de botones de acción (rellenos) */
+html[data-theme="light"] .btn-edit:hover{background:var(--accent);color:#fff;}
+html[data-theme="light"] .btn-del:hover{background:var(--red);color:#fff;}
+html[data-theme="light"] .btn-aprobar:hover,
+html[data-theme="light"] .btn-confirmar:hover{background:var(--green);color:#fff;}
+html[data-theme="light"] .btn-export{background:#f2f6fc;}
+
+/* Mensajes de error en línea */
+html[data-theme="light"] [style*="background:#21121a"]{background:#fdeaea!important;color:#b42318!important;}
+html[data-theme="light"] .chart-error-message{color:#c62828;}
+
+/* =========================================================
+   Login / Registro / Recuperar
+   ========================================================= */
+html[data-theme="light"] .card .logo-img,
+html[data-theme="light"] .logo-area img{
+  mix-blend-mode:normal;
+  background:#000;
+  border-radius:14px;
+  padding:6px;
+  box-shadow:0 6px 18px rgba(16,32,63,.25);
+}
+html[data-theme="light"] .brand-logo{background:#000;border-radius:8px;padding:2px;}
+html[data-theme="light"] body > .card{
+  background:rgba(255,255,255,.96);
+  border-color:#d3deef;
+  box-shadow:0 20px 60px rgba(16,32,63,.12);
+}
+html[data-theme="light"] .section-sub,
+html[data-theme="light"] label,
+html[data-theme="light"] .register,
+html[data-theme="light"] .remember-row label,
+html[data-theme="light"] .modal p{color:#5b6b88;}
+html[data-theme="light"] .form-group label{color:var(--muted);}
+html[data-theme="light"] .role-btn{background:#f7f9fd;border-color:#d3deef;color:#5b6b88;}
+html[data-theme="light"] .role-btn:hover,
+html[data-theme="light"] .role-btn.active{background:#e6efff;border-color:#2979FF;color:#2979FF;}
+html[data-theme="light"] body > .card input[type=text],
+html[data-theme="light"] body > .card input[type=email],
+html[data-theme="light"] body > .card input[type=password]{
+  background:#f7f9fd;border-color:#d3deef;color:#10203f;
+}
+html[data-theme="light"] body > .card input:focus{border-color:#2979FF;}
+html[data-theme="light"] hr{border-top-color:#d3deef;}
+html[data-theme="light"] .alert{background:#fdeaea;color:#c62828;}
+
+/* =====================================================================
+   Taller 2: roles de SOLO CONSULTA (futsal-api.js pone data-solo-lectura
+   en la pestaña cuando el rol no puede modificar ese módulo).
+   ===================================================================== */
+[data-solo-lectura] .btn-edit,
+[data-solo-lectura] .btn-del,
+[data-solo-lectura] .btn-aprobar,
+[data-solo-lectura] .btn-confirmar {
+  display: none !important;
+}
+.aviso-lectura {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(41, 121, 255, 0.35);
+  background: rgba(41, 121, 255, 0.08);
+  color: var(--muted, #9fb0c8);
+  font-size: 13px;
+}
+.cargando-fila td {
+  text-align: center;
+  color: var(--muted, #9fb0c8);
+  padding: 18px;
+}

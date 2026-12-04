@@ -1,0 +1,75 @@
+* { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
+  body {
+    background: #0A0F1C;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .fondo-svg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .card {
+    position: relative;
+    z-index: 10;
+    background: rgba(13,21,37,0.92);
+    border: 1px solid #1e3a6e;
+    border-radius: 16px;
+    padding: 2rem 2.5rem;
+    width: 380px;
+    box-shadow: 0 0 80px rgba(41,121,255,0.2);
+    backdrop-filter: blur(2px);
+  }
+  
+  /* ESTILOS DE LA IMAGEN DEL LOGO */
+  .logo-area { text-align:center; margin-bottom:1rem; }
+  .logo-img { 
+    width: 160px; 
+    height: auto; 
+    display: block; 
+    margin: 0 auto; 
+    mix-blend-mode: screen; /* Integra el fondo negro de la imagen con la tarjeta */
+  }
+
+  .section-title { color:#fff; font-size:15px; font-weight:600; text-align:center; margin:10px 0 2px; }
+  .section-sub { color:#8899BB; font-size:11px; text-align:center; margin-bottom:12px; }
+  
+  .role-row { display:flex; gap:7px; margin-bottom:12px; }
+  .role-btn {
+    flex:1; padding:8px 4px; border-radius:8px;
+    border:1px solid #1e3a6e; background:#0A0F1C;
+    color:#8899BB; font-size:10px; cursor:pointer;
+    text-align:center; line-height:1.6; transition:all .2s;
+    text-decoration: none; display: inline-block;
+  }
+  .role-btn:hover { border-color:#2979FF; color:#2979FF; }
+  .role-btn.active { border-color:#2979FF; color:#2979FF; background:#0d1f3c; }
+  
+  label { display:block; font-size:12px; color:#8899BB; margin-bottom:5px; margin-top:10px; }
+  input[type=text], input[type=email], input[type=password] {
+    width:100%; background:#0A0F1C; border:1px solid #1e3a6e;
+    border-radius:8px; padding:10px 12px; color:#fff;
+    font-size:14px; outline:none;
+  }
+  input[type=text]:focus, input[type=email]:focus, input[type=password]:focus { border-color:#2979FF; }
+  input::placeholder { color:#3a4a6a; }
+  
+  .btn-submit {
+    width:100%; margin-top:18px; padding:12px;
+    background:#2979FF; border:none; border-radius:8px;
+    color:#fff; font-size:14px; font-weight:700;
+    letter-spacing:1px; cursor:pointer; transition:background .2s;
+    text-align: center; display: block; text-decoration: none;
+  }
+  .btn-submit:hover { background:#1a5fd4; }
+  
+  hr { border:none; border-top:1px solid #1e3a6e; margin:16px 0 10px; }
+  .register { text-align:center; font-size:12px; color:#8899BB; }
+  .register a { color:#2979FF; text-decoration:none; }
+  .register a:hover { text-decoration:underline; }
