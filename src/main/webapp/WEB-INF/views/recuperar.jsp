@@ -60,15 +60,15 @@
   <div class="section-title">¿OLVIDASTE TU CONTRASEÑA?</div>
   <div class="section-sub">Ingresa tu correo registrado para recibir el enlace de restablecimiento.</div>
   <c:if test="${not empty validationError}">
-    <p class="validation-error" role="alert" style="border:1px solid rgba(248,113,113,.65);border-radius:8px;background:#21121a;color:#fecaca;padding:12px;font-size:13px;">${validationError}</p>
+    <p class="validation-error" role="alert" style="border:1px solid rgba(248,113,113,.65);border-radius:8px;background:#21121a;color:#fecaca;padding:12px;font-size:13px;"><c:out value="${validationError}"/></p>
   </c:if>
   <c:if test="${not empty mensaje}">
-    <div class="alert show" style="display:block;">${mensaje}</div>
+    <div class="alert show" role="status" style="display:block;"><c:out value="${mensaje}"/></div>
   </c:if>
 
   <form action="${pageContext.request.contextPath}/recuperar" method="POST">
     <label for="email">Correo Electrónico</label>
-    <input type="text" inputmode="email" autocomplete="email" id="email" name="email" placeholder="Correo electrónico" required />
+    <input type="email" autocomplete="email" id="email" name="email" placeholder="Correo electrónico" required />
 
     <button type="submit" class="btn-submit">ENVIAR ENLACE</button>
   </form>

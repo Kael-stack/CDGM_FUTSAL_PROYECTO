@@ -1,6 +1,12 @@
 package com.cdgm.futsal.models;
 
+import com.cdgm.futsal.exceptions.TraductorErroresBd;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -74,6 +80,131 @@ public class UsuarioModelo extends CrudModelo<Usuario> {
     public int actualizarClave(int idUsuario, String hashClave, String salt) throws SQLException {
         return ejecutarComando("UPDATE usuarios SET pass_usuario = ?, salt_usuario = ? WHERE id_usuario = ?",
                 hashClave, salt, idUsuario);
+    }
+
+    public boolean crearTokenRecuperacion(String correo, String tokenHash, LocalDateTime fechaExpira)
+            throws SQLException {
+        try (Connection conexion = obtenerConexion()) {
+            conexion.setAutoCommit(false);
+            try {
+                Integer idUsuario = null;
+                try (PreparedStatement sentencia = conexion.prepareStatement(
+                        "SELECT id_usuario FROM usuarios WHERE correo_usuario = ? "
+                                + "AND estado_usuario = 'Activo' FOR UPDATE")) {
+                    sentencia.setString(1, correo);
+                    try (ResultSet resultado = sentencia.executeQuery()) {
+                        if (resultado.next()) {
+                            idUsuario = resultado.getInt("id_usuario");
+                        }
+                    }
+                }
+                if (idUsuario == null) {
+                    conexion.commit();
+                    return false;
+                }
+
+                try (PreparedStatement sentencia = conexion.prepareStatement(
+                        "UPDATE tokens_recuperacion SET usado = TRUE WHERE id_usuario = ? AND usado = FALSE")) {
+                    sentencia.setInt(1, idUsuario);
+                    sentencia.executeUpdate();
+                }
+                try (PreparedStatement sentencia = conexion.prepareStatement(
+                        "INSERT INTO tokens_recuperacion "
+                                + "(id_usuario, token_hash, fecha_expira, usado) VALUES (?, ?, ?, FALSE)")) {
+                    sentencia.setInt(1, idUsuario);
+                    sentencia.setString(2, tokenHash);
+                    sentencia.setObject(3, fechaExpira);
+                    sentencia.executeUpdate();
+                }
+                conexion.commit();
+                return true;
+            } catch (SQLException errorSql) {
+                try {
+                    conexion.rollback();
+                } catch (SQLException errorRollback) {
+                    errorSql.addSuppressed(errorRollback);
+                }
+                throw TraductorErroresBd.traducir(errorSql);
+            }
+        }
+    }
+
+    public boolean tokenRecuperacionValido(String tokenHash) throws SQLException {
+        return !ejecutarConsulta("SELECT id_token FROM tokens_recuperacion "
+                + "WHERE token_hash = ? AND usado = FALSE AND fecha_expira > UTC_TIMESTAMP()",
+                tokenHash).isEmpty();
+    }
+
+    public boolean actualizarClaveConToken(String tokenHash, String hashClave, String salt) throws SQLException {
+        try (Connection conexion = obtenerConexion()) {
+            conexion.setAutoCommit(false);
+            try {
+                Integer idUsuario = null;
+                try (PreparedStatement sentencia = conexion.prepareStatement(
+                        "SELECT id_usuario FROM tokens_recuperacion WHERE token_hash = ? "
+                                + "AND usado = FALSE AND fecha_expira > UTC_TIMESTAMP()")) {
+                    sentencia.setString(1, tokenHash);
+                    try (ResultSet resultado = sentencia.executeQuery()) {
+                        if (resultado.next()) {
+                            idUsuario = resultado.getInt("id_usuario");
+                        }
+                    }
+                }
+                if (idUsuario == null) {
+                    conexion.commit();
+                    return false;
+                }
+
+                try (PreparedStatement sentencia = conexion.prepareStatement(
+                        "SELECT id_usuario FROM usuarios WHERE id_usuario = ? "
+                                + "AND estado_usuario = 'Activo' FOR UPDATE")) {
+                    sentencia.setInt(1, idUsuario);
+                    try (ResultSet resultado = sentencia.executeQuery()) {
+                        if (!resultado.next()) {
+                            conexion.commit();
+                            return false;
+                        }
+                    }
+                }
+
+                try (PreparedStatement sentencia = conexion.prepareStatement(
+                        "SELECT id_token FROM tokens_recuperacion WHERE token_hash = ? "
+                                + "AND usado = FALSE AND fecha_expira > UTC_TIMESTAMP() FOR UPDATE")) {
+                    sentencia.setString(1, tokenHash);
+                    try (ResultSet resultado = sentencia.executeQuery()) {
+                        if (!resultado.next()) {
+                            conexion.commit();
+                            return false;
+                        }
+                    }
+                }
+
+                try (PreparedStatement sentencia = conexion.prepareStatement(
+                        "UPDATE usuarios SET pass_usuario = ?, salt_usuario = ? WHERE id_usuario = ?")) {
+                    sentencia.setString(1, hashClave);
+                    sentencia.setString(2, salt);
+                    sentencia.setInt(3, idUsuario);
+                    if (sentencia.executeUpdate() != 1) {
+                        conexion.rollback();
+                        return false;
+                    }
+                }
+                try (PreparedStatement sentencia = conexion.prepareStatement(
+                        "UPDATE tokens_recuperacion SET usado = TRUE WHERE id_usuario = ? AND usado = FALSE")) {
+                    sentencia.setInt(1, idUsuario);
+                    sentencia.executeUpdate();
+                }
+                conexion.commit();
+                return true;
+            } catch (SQLException errorSql) {
+                try {
+                    conexion.rollback();
+                } catch (SQLException errorRollback) {
+                    errorSql.addSuppressed(errorRollback);
+                }
+                throw TraductorErroresBd.traducir(errorSql);
+            }
+        }
     }
 
     public boolean existeCorreo(String correo, int idExcluir) throws SQLException {

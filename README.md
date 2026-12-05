@@ -28,14 +28,14 @@ Esta versión contiene solo el login y estos módulos:
 | Programación de partidos | `/partidos` | CRUD completo; aquí también se registra el resultado (goles local/visitante) |
 | Tabla de posiciones | `/posiciones` | Consulta: se calcula sola con los partidos *Finalizados* (vista `v_tabla_posiciones`) |
 
-También quedan el **login**, el **registro**, la **recuperación de contraseña**, el **cierre de sesión**, la **landing page** (`index.jsp`) y el **Panel**.
+También quedan el **login**, el **registro**, la **recuperación de contraseña por correo**, el **cierre de sesión**, la **landing page** (`index.jsp`) y el **Panel**.
 Usuarios, equipos, canchas y árbitros quedan solo como catálogos de consulta (`GET`), porque los formularios
 de torneos y partidos los necesitan para sus listas desplegables.
 La base de datos `cdgm_futsal.sql` se deja completa (todas las tablas) porque las llaves foráneas la necesitan.
 
 ### Cómo correrlo
 1. Importa `database/cdgm_futsal.sql` en MySQL (Workbench: *File → Open SQL Script* → rayo ⚡). Crea la base desde cero.
-2. Revisa `src/main/resources/configuracion.properties`: `BD_USUARIO` y `BD_CLAVE` de tu MySQL.
+2. Revisa `src/main/resources/configuracion.properties`: `BD_USUARIO` y `BD_CLAVE` de tu MySQL. Para recuperación, configura SMTP y `APP_BASE_URL` (ver abajo).
 3. `mvn clean package` → `target/cdgm-futsal.war`.
 4. VS Code → **Servers** → Tomcat 11 → *Add Deployment* → el `.war` → *Start Server* / *Publish Server (Full)*.
 5. Abre `http://localhost:8080/cdgm-futsal/` → Iniciar sesión.
@@ -51,6 +51,15 @@ La base de datos `cdgm_futsal.sql` se deja completa (todas las tablas) porque la
 
 En el login hay que elegir el botón del rol de la cuenta (si no coincide, el sistema lo indica).
 
+### Recuperar contraseña
+- La solicitud devuelve siempre el mismo mensaje, exista o no la cuenta, para no revelar correos registrados.
+- Se genera un token aleatorio de un solo uso; en MySQL solo se guarda su hash SHA-256. El enlace vence en `TOKEN_RECUPERACION_MINUTOS` (30 por defecto).
+- La tabla `tokens_recuperacion` ya está definida en `database/cdgm_futsal.sql`.
+- Configura `APP_BASE_URL` con el origen público de la aplicación (por ejemplo, `https://torneos.ejemplo.com`). En desarrollo local puedes dejar `http://localhost:8080`.
+- Configura `SMTP_HOST`, `SMTP_PUERTO`, `SMTP_USUARIO`, `SMTP_CLAVE` y `SMTP_REMITENTE`. Por defecto usa autenticación y STARTTLS. Para Gmail, crea una contraseña de aplicación; no uses ni publiques la contraseña normal de la cuenta.
+- En producción configura estas propiedades como variables de entorno con los mismos nombres y usa HTTPS. No subas credenciales reales a GitHub.
+- Si el correo no sale, revisa el log de Tomcat y los datos SMTP; la respuesta pública no indica si la dirección existe.
+
 ### Arquitectura MVC (igual que el ejemplo del profesor)
 ```
 Vista (JSP + JavaScript)  --fetch JSON-->  Controlador (Servlets /api/*)  -->  Modelo (*Modelo + ConexionBd)  -->  MySQL
@@ -59,7 +68,7 @@ Vista (JSP + JavaScript)  --fetch JSON-->  Controlador (Servlets /api/*)  -->  M
 - **exceptions/**: 10 excepciones propias (400, 401, 403, 404, 409, 503) y `TraductorErroresBd`, que convierte los errores de MySQL
   (UNIQUE, FOREIGN KEY, CHECK, sin conexión) en mensajes claros.
 - **models/**: `EntidadBase` + 6 entidades, `CrudModelo` + 6 modelos con su SQL, `ConsultasModelo` (consultas de solo lectura).
-- **services/**: `ValidadorDatos` (reglas de cada formulario), `PermisosService` (qué rol modifica qué), `AutenticacionService` (PBKDF2).
+- **services/**: `ValidadorDatos` (reglas de cada formulario), `PermisosService` (qué rol modifica qué), `AutenticacionService` (PBKDF2), `RecuperacionClaveService` (tokens y correo SMTP).
 - **controllers/api/**: `ControladorBase` (try/catch central y rutas CRUD), `ControladorCrud` (las 5 acciones), un servlet por módulo
   y `ConsultasApiServlet`.
 - **filters/**: `FiltroSesion` protege las páginas del dashboard y la API (sin sesión → login / 401).
@@ -87,12 +96,12 @@ cdgm-futsal/
 │   │   ├── exceptions/    (10 excepciones + TraductorErroresBd)
 │   │   ├── filters/       (FiltroSesion)
 │   │   ├── models/        (EntidadBase, 6 entidades, CrudModelo, 6 modelos, ConsultasModelo)
-│   │   ├── services/      (AutenticacionService, ValidadorDatos, LectorFormulario, PermisosService)
+│   │   ├── services/      (AutenticacionService, RecuperacionClaveService, ValidadorDatos, LectorFormulario, PermisosService)
 │   │   └── controllers/   (+ api/: ControladorBase, ControladorCrud, 6 servlets, ConsultasApiServlet)
 │   │       ├── LoginServlet.java        (/login)      GET muestra form, POST valida credenciales
 │   │       ├── LogoutServlet.java       (/logout)     invalida sesión y vuelve al index
 │   │       ├── RegistroServlet.java     (/registro)   GET muestra form, POST registra e inicia sesión
-│   │       ├── RecuperarServlet.java    (/recuperar)  GET muestra form, POST muestra mensaje
+│   │       ├── RecuperarServlet.java    (/recuperar)  GET muestra formulario o enlace, POST solicita correo o cambia la clave
 │   │       ├── DashboardServlet.java    (/dashboard)  
 │   │       ├── TorneosServlet.java      (/torneos)     organización de torneos
 │   │       ├── PartidosServlet.java     (/partidos)    programación de partidos

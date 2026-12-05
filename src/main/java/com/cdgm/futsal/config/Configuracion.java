@@ -52,4 +52,17 @@ public final class Configuracion {
     public static String bdNombre() { return obtenerTexto("BD_NOMBRE", "cdgm_futsal"); }
     public static String bdUsuario() { return obtenerTexto("BD_USUARIO", "root"); }
     public static String bdClave() { return obtenerTexto("BD_CLAVE", ""); }
+    public static String appBaseUrl() { return obtenerTexto("APP_BASE_URL", "http://localhost:8080"); }
+    public static int tokenRecuperacionMinutos() { return obtenerEntero("TOKEN_RECUPERACION_MINUTOS", 30); }
+    public static String smtpHost() { return obtenerTexto("SMTP_HOST", ""); }
+    public static int smtpPuerto() { return obtenerEntero("SMTP_PUERTO", 587); }
+    public static String smtpUsuario() { return obtenerTexto("SMTP_USUARIO", ""); }
+    public static String smtpClave() { return obtenerTexto("SMTP_CLAVE", ""); }
+    public static String smtpRemitente() { return obtenerTexto("SMTP_REMITENTE", ""); }
+    public static boolean smtpAutenticacion() {
+        return Boolean.parseBoolean(obtenerTexto("SMTP_AUTENTICACION", "true"));
+    }
+    public static boolean smtpStartTls() {
+        return Boolean.parseBoolean(obtenerTexto("SMTP_STARTTLS", "true"));
+    }
 }

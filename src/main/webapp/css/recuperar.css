@@ -41,12 +41,12 @@
   .section-sub { color:#8899BB; font-size:11px; text-align:center; margin-bottom:12px; line-height:1.4; }
   
   label { display:block; font-size:12px; color:#8899BB; margin-bottom:5px; margin-top:12px; }
-  input[type=email] {
+  input[type=email], input[type=password] {
     width:100%; background:#0A0F1C; border:1px solid #1e3a6e;
     border-radius:8px; padding:10px 12px; color:#fff;
     font-size:14px; outline:none;
   }
-  input[type=email]:focus { border-color:#2979FF; }
+  input[type=email]:focus, input[type=password]:focus { border-color:#2979FF; }
   input::placeholder { color:#3a4a6a; }
   
   .btn-submit {
@@ -62,3 +62,11 @@
   .register { text-align:center; font-size:12px; color:#8899BB; }
   .register a { color:#2979FF; text-decoration:none; }
   .register a:hover { text-decoration:underline; }
+  .validation-error {
+    border:1px solid rgba(248,113,113,.65);
+    border-radius:8px;
+    background:#21121a;
+    color:#fecaca;
+    padding:12px;
+    font-size:13px;
+  }
