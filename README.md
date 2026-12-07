@@ -1,4 +1,4 @@
-# CDGM Futsal: inicio de sesión, recuperación de contraseña y gestión de torneos
+# CDGM Futsal: inicio de sesión, recuperación de contraseña y módulos organización de torneos, programación de partidos y tabla de posiciones.
 
 Trabajo individual de Diego Fernando Gutierrez Aconcha. Aplicación web para administrar torneos de fútbol sala. Java (JSP + Servlet), Maven y MySQL.
 
