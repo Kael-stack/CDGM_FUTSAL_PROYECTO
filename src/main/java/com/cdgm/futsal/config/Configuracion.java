@@ -58,6 +58,7 @@ public final class Configuracion {
     public static int smtpPuerto() { return obtenerEntero("SMTP_PUERTO", 587); }
     public static String smtpUsuario() { return obtenerTexto("SMTP_USUARIO", ""); }
     public static String smtpClave() { return obtenerTexto("SMTP_CLAVE", ""); }
+    public static String jwtSecreto() { return obtenerTexto("JWT_SECRETO", ""); }
     public static String smtpRemitente() { return obtenerTexto("SMTP_REMITENTE", ""); }
     public static boolean smtpAutenticacion() {
         return Boolean.parseBoolean(obtenerTexto("SMTP_AUTENTICACION", "true"));

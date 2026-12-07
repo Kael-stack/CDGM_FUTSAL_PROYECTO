@@ -2,6 +2,9 @@ package com.cdgm.futsal.services;
 
 import com.cdgm.futsal.config.Configuracion;
 import com.cdgm.futsal.models.UsuarioModelo;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import jakarta.mail.Authenticator;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
@@ -11,23 +14,26 @@ import jakarta.mail.Transport;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 
+import javax.crypto.SecretKey;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.Base64;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
 import java.util.HexFormat;
 import java.util.Properties;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 public final class RecuperacionClaveService {
 
-    private static final SecureRandom ALEATORIO = new SecureRandom();
-    private static final Pattern FORMATO_TOKEN = Pattern.compile("[A-Za-z0-9_-]{43}");
+    private static final Pattern FORMATO_TOKEN =
+            Pattern.compile("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+");
 
     private RecuperacionClaveService() {
     }
@@ -39,9 +45,9 @@ public final class RecuperacionClaveService {
             throw new IllegalStateException("TOKEN_RECUPERACION_MINUTOS debe ser mayor que cero.");
         }
 
-        String token = generarToken();
-        String tokenHash = hashToken(token);
         String correoNormalizado = AutenticacionService.normalizarCorreo(correo);
+        String token = generarToken(correoNormalizado, minutos);
+        String tokenHash = hashToken(token);
         UsuarioModelo usuarios = new UsuarioModelo();
         boolean cuentaEncontrada = usuarios.crearTokenRecuperacion(correoNormalizado, tokenHash,
                 LocalDateTime.now(ZoneOffset.UTC).plusMinutes(minutos));
@@ -55,6 +61,7 @@ public final class RecuperacionClaveService {
 
     public static boolean tokenValido(String token) throws SQLException {
         return FORMATO_TOKEN.matcher(token == null ? "" : token).matches()
+                && jwtValido(token)
                 && new UsuarioModelo().tokenRecuperacionValido(hashToken(token));
     }
 
@@ -62,14 +69,39 @@ public final class RecuperacionClaveService {
         if (!FORMATO_TOKEN.matcher(token == null ? "" : token).matches()) {
             return false;
         }
+        if (!jwtValido(token)) {
+            return false;
+        }
         String[] credencial = AutenticacionService.generarCredencial(nuevaClave);
         return new UsuarioModelo().actualizarClaveConToken(hashToken(token), credencial[0], credencial[1]);
     }
 
-    private static String generarToken() {
-        byte[] bytes = new byte[32];
-        ALEATORIO.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    private static SecretKey claveJwt() {
+        String secreto = Configuracion.jwtSecreto();
+        if (secreto == null || secreto.length() < 32) {
+            throw new IllegalStateException("JWT_SECRETO debe tener al menos 32 caracteres.");
+        }
+        return Keys.hmacShaKeyFor(secreto.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String generarToken(String correo, int minutos) {
+        Instant ahora = Instant.now();
+        return Jwts.builder()
+                .subject(correo)
+                .id(UUID.randomUUID().toString())
+                .issuedAt(Date.from(ahora))
+                .expiration(Date.from(ahora.plus(minutos, ChronoUnit.MINUTES)))
+                .signWith(claveJwt())
+                .compact();
+    }
+
+    private static boolean jwtValido(String token) {
+        try {
+            Jwts.parser().verifyWith(claveJwt()).build().parseSignedClaims(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException errorJwt) {
+            return false;
+        }
     }
 
     private static String hashToken(String token) {

@@ -88,7 +88,7 @@ public class RecuperarServlet extends HttpServlet {
 
     private void procesarCambioClave(HttpServletRequest request, HttpServletResponse response, String token)
             throws ServletException, IOException {
-        if (!token.matches("[A-Za-z0-9_-]{43}")) {
+        if (!token.matches("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+")) {
             request.setAttribute("mensaje", "El enlace venció o ya fue utilizado. Solicita uno nuevo.");
             mostrarRecuperacion(request, response);
             return;
